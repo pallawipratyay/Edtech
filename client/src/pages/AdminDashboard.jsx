@@ -44,7 +44,14 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/admin-create")}
+              className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-emerald-100 transition hover:bg-emerald-700 active:scale-95"
+            >
+              ✏️ Create Quiz
+            </button>
             <button
               type="button"
               onClick={() => navigate("/admin-ai")}

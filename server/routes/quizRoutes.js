@@ -5,6 +5,59 @@ const Score = require("../models/Score"); // Import the Score model
 
 const router = express.Router();
 
+// ✅ Create quiz manually
+router.post("/", async (req, res) => {
+  try {
+    const {
+      title,
+      topic,
+      class: classLevel,
+      lessonTitle,
+      lessonDescription,
+      videoUrl,
+      questions,
+    } = req.body;
+
+    if (!title || !classLevel || !Array.isArray(questions) || questions.length === 0) {
+      return res.status(400).json({
+        message: "Title, class, and at least one question are required",
+      });
+    }
+
+    const preparedQuestions = questions.map((question) => ({
+      text: question.text || "",
+      correctIndex: Number(question.correctIndex) || 0,
+      options: (question.options || []).map((option) => {
+        if (typeof option === "string") {
+          return { text: option, image: "" };
+        }
+        return {
+          text: option.text || "",
+          image: option.image || "",
+        };
+      }),
+    }));
+
+    const quiz = await Quiz.create({
+      title,
+      topic: topic || title,
+      class: Number(classLevel),
+      lessonTitle,
+      lessonDescription,
+      videoUrl,
+      questions: preparedQuestions,
+    });
+
+    res.json({
+      message: "Quiz created successfully",
+      quiz,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 
 // 🎯 Get quiz by class
 router.get("/random/:class", async (req, res) => {
